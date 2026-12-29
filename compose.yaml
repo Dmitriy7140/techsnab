@@ -51,7 +51,14 @@ services:
       production:
         condition: service_healthy
     healthcheck:
-      disable: true
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          from pathlib import Path
+          from time import time
+          raise SystemExit(time() - Path("/tmp/techsnab-reminders.tick").stat().st_mtime > 180)
     command: ["python", "manage.py", "send_reminders", "--watch"]
     environment:
       SECRET_KEY: ${PRODUCTION_SECRET_KEY:?Set the production Django secret}

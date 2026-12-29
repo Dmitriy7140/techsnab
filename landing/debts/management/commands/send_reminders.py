@@ -1,3 +1,5 @@
+from pathlib import Path
+from tempfile import gettempdir
 from time import sleep
 
 from django.core.management.base import BaseCommand
@@ -20,4 +22,5 @@ class Command(BaseCommand):
                 self.stdout.write(f'Отправлено писем: {sent}')
             if not options['watch']:
                 break
+            (Path(gettempdir()) / 'techsnab-reminders.tick').touch()
             sleep(60)
