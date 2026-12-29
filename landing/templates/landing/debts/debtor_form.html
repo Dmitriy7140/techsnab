@@ -1,0 +1,36 @@
+{% extends 'landing/debts/base.html' %}
+{% block title %}Карточка должника{% endblock %}
+{% block workspace %}
+<div class="heading"><h1>{% if debtor.pk %}Карточка должника{% else %}Новый должник{% endif %}</h1></div>
+<form method="post" class="stack">{% csrf_token %}
+  {{ form.revision }}{{ form.revision.errors }}{{ form.non_field_errors }}
+  <section class="panel stack">
+    <h2>Контакты</h2>
+    <div class="fields">
+      {% include 'landing/debts/field.html' with field=form.name %}
+      {% include 'landing/debts/field.html' with field=form.company %}
+      {% include 'landing/debts/field.html' with field=form.email %}
+      {% include 'landing/debts/field.html' with field=form.phone %}
+    </div>
+    <div class="fields three">
+      {% include 'landing/debts/field.html' with field=form.telegram %}
+      {% include 'landing/debts/field.html' with field=form.whatsapp %}
+      {% include 'landing/debts/field.html' with field=form.max_contact %}
+    </div>
+  </section>
+  <section class="panel stack" id="schedule">
+    <h2>Автоотправка</h2>
+    <label class="check">{{ form.automatic }} Отправлять напоминания с даты оплаты</label>
+    {% if not mailbox.enabled or not mail_enabled %}<p class="muted">Письма начнут уходить, когда вы подключите почту и разрешите отправку.</p>{% endif %}
+    <div class="fields">
+      {% include 'landing/debts/field.html' with field=form.send_at %}
+      {% include 'landing/debts/field.html' with field=form.interval %}
+    </div>
+    {% include 'landing/debts/field.html' with field=form.recipients %}
+    <p class="small">Можно указать несколько адресов через запятую вместо почты из карточки. Каждому придёт отдельное письмо. Если назначенное время уже прошло, первое напоминание уйдёт после сохранения.</p>
+  </section>
+  <div class="inline"><button class="primary">Сохранить</button>
+    <a href="{% if debtor.pk %}{% url 'landing:debts:detail' debtor.pk %}{% else %}{% url 'landing:debts:list' %}{% endif %}">Отмена</a>
+  </div>
+</form>
+{% endblock %}

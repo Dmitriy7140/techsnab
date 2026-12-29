@@ -1,0 +1,65 @@
+{% extends 'landing/debts/base.html' %}
+{% block title %}{{ debtor.company }}{% endblock %}
+{% block workspace %}
+<div class="heading">
+  <h1>{{ debtor.company }}</h1><a href="{% url 'landing:debts:edit' debtor.pk %}">Изменить карточку</a>
+</div>
+<div class="detail-grid">
+  <section class="panel stack">
+    <h2>{{ debtor.name }}</h2>
+    <div>
+      {% if debtor.email %}<p>{{ debtor.email }}</p>{% endif %}
+      {% if debtor.phone %}<p>{{ debtor.phone }}</p>{% endif %}
+      {% if debtor.telegram %}<p><span class="muted">Telegram</span> · {{ debtor.telegram }}</p>{% endif %}
+      {% if debtor.whatsapp %}<p><span class="muted">WhatsApp</span> · {{ debtor.whatsapp }}</p>{% endif %}
+      {% if debtor.max_contact %}<p><span class="muted">MAX</span> · {{ debtor.max_contact }}</p>{% endif %}
+    </div>
+    <a href="{% url 'landing:debts:personal' debtor.pk %}">{% if debtor.letter %}Индивидуальное письмо{% else %}Стандартное письмо{% endif %} · Посмотреть и изменить</a>
+  </section>
+  <section class="panel stack">
+    <h2>Автоотправка</h2>
+    <div>
+      {% if debtor.automatic %}
+        <p>{{ debtor.get_interval_display }} в {{ debtor.send_at|time:"H:i" }} мск</p>
+        <p>{{ debtor.addresses|join:", " }}</p>
+        {% if not mailbox.enabled or not mail_enabled %}<a class="warn" href="{% url 'landing:debts:mailbox' %}">Почта на паузе</a>{% endif %}
+      {% else %}<p class="muted">Выключена для этого должника</p>{% endif %}
+    </div>
+    <a href="{% url 'landing:debts:edit' debtor.pk %}#schedule">Настроить отправку</a>
+  </section>
+</div>
+<section>
+  <div class="heading"><h2>Долги</h2><a class="button-link" href="{% url 'landing:debts:add_debt' debtor.pk %}">+ Добавить долг</a></div>
+  {% if debts %}
+  <div class="scroll"><table>
+    <thead><tr><th>Предмет долга</th><th>Сумма</th><th>Сделка</th><th>Срок оплаты</th><th>Письмо</th></tr></thead>
+    <tbody>{% for item in debts %}
+      <tr>
+        <td><a href="{% url 'landing:debts:edit_debt' debtor.pk item.pk %}"><strong>{{ item.subject }}</strong></a>
+        <small><a href="{% url 'landing:debts:edit_debt' debtor.pk item.pk %}">{% if item.paid %}Изменить{% else %}Изменить или погасить{% endif %}</a></small></td>
+        <td class="money">{{ item.money }}</td>
+        <td>{{ item.signed_on|date:"d.m.Y" }}</td>
+        <td>{{ item.due_on|date:"d.m.Y" }}<br>
+          {% if item.paid %}<span class="status new">Погашен</span>{% elif item.due_on <= today %}<span class="status active">Срок наступил</span>{% else %}<small>Срок впереди</small>{% endif %}</td>
+        <td><a href="{% url 'landing:debts:specific' debtor.pk item.pk %}">{% if item.letter %}Для долга{% elif debtor.letter %}Для должника{% else %}Стандартное{% endif %}</a></td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="empty">Добавьте первую сделку, чтобы подставить её данные в письмо.</p>{% endif %}
+</section>
+{% if page %}
+<section>
+  <div class="heading"><h2>История писем</h2></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Дата и время</th><th>Кому</th><th>Долги</th><th>Статус</th></tr></thead>
+    <tbody>{% for item in page %}
+      <tr><td>{{ item.created_at|date:"d.m.Y H:i" }}</td><td>{{ item.recipient }}</td>
+        <td>{% for debt in item.debts.all %}{{ debt.subject }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+        <td>{{ item.get_status_display }}<small>{{ item.detail }}</small></td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% include 'landing/office/pager.html' %}
+</section>
+{% endif %}
+{% endblock %}

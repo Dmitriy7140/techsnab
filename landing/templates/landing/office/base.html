@@ -11,6 +11,7 @@
     {% if request.user.is_authenticated %}<nav aria-label="Кабинет">
         {% if perms.landing.view_trafficevent %}<a href="{% url 'landing:crm' %}" {% if section == 'traffic' %}aria-current="page"{% endif %}>Аналитика</a>{% endif %}
         {% if perms.landing.view_lead %}<a href="{% url 'landing:crm_leads' %}" {% if section == 'leads' %}aria-current="page"{% endif %}>Заявки</a>{% endif %}
+        {% if perms.debts.manage_debts %}<a href="{% url 'landing:debts:list' %}" {% if section == 'debts' %}aria-current="page"{% endif %}>Должники</a>{% endif %}
         {% if perms.reviews.view_review %}<a href="{% url 'landing:crm_reviews' %}" {% if section == 'reviews' %}aria-current="page"{% endif %}>Отзывы</a>{% endif %}
     </nav><div class="account"><span>{{ request.user.get_username }}</span><form action="{% url 'landing:crm_logout' %}" method="post">{% csrf_token %}<button class="quiet">Выйти</button></form></div>{% endif %}
 </div></header>

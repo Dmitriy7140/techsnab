@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'landing',
+    'landing.debts',
     'landing.reviews',
 ]
 
@@ -107,6 +108,7 @@ DATABASES = {
 }
 DATABASE_ROUTERS = ['landing.reviews.router.ReviewRouter']
 PUBLIC_REVIEWS = os.environ.get('PUBLIC_REVIEWS') == '1'
+DEBT_MAIL_ENABLED = os.environ.get('DEBT_MAIL_ENABLED') == '1'
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators

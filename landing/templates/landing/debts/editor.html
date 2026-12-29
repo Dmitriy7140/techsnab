@@ -1,0 +1,66 @@
+{% extends 'landing/debts/base.html' %}
+{% load static %}
+{% block title %}Письмо счастья{% endblock %}
+{% block editor_css %}<link rel="stylesheet" href="{% static 'landing/vendor/quill/quill.core.css' %}">{% endblock %}
+{% block workspace %}
+<div class="heading">
+  <h2>{% if debt %}Письмо по долгу · {{ debt.subject }}{% elif debtor %}Письмо · {{ debtor.name }}{% else %}Письмо счастья{% endif %}</h2>
+</div>
+{% if debtor and not current %}
+<p class="notice">Сейчас используется {% if debt and debtor.letter %}письмо должника{% else %}стандартное письмо{% endif %}. Сохраните изменения, чтобы создать отдельное письмо {% if debt %}по этому долгу{% else %}для этого должника{% endif %}.{% if inherited_filename %} Вложение «{{ inherited_filename }}» в новую копию не переносится.{% endif %}</p>
+{% endif %}
+<div class="composer">
+  <form method="post" enctype="multipart/form-data" id="letter-form" class="stack">
+    {% csrf_token %}{{ form.revision }}{{ form.revision.errors }}{{ form.non_field_errors }}
+    <input type="hidden" name="body" id="letter-body">{{ form.body.errors }}
+    <div class="paper">
+      <div id="formats" class="tools" role="toolbar" aria-label="Форматирование">
+        <button type="button" data-format="bold" title="Жирный (Ctrl+B)" aria-label="Жирный"><strong>Ж</strong></button>
+        <button type="button" data-format="italic" title="Курсив (Ctrl+I)" aria-label="Курсив"><i>К</i></button>
+        <button type="button" data-format="underline" title="Подчёркнутый (Ctrl+U)" aria-label="Подчёркнутый"><u>Ч</u></button>
+        <button type="button" data-format="strike" title="Зачёркнутый" aria-label="Зачёркнутый"><s>З</s></button>
+        <span class="spacer"></span>
+        <button type="button" data-history="undo" aria-label="Отменить" title="Отменить">↶</button>
+        <button type="button" data-history="redo" aria-label="Повторить" title="Повторить">↷</button>
+      </div>
+      <div class="inserts">
+        <div class="small">Вставить данные</div>
+        {% for key, label in tags.items %}<button type="button" data-insert="{{ key }}">{{ label }}</button>{% endfor %}
+      </div>
+      <div id="editor"></div>
+      <p class="small hint">Нажмите на тег, чтобы изменить его формат. Абзац с данными долга повторится для каждой сделки с наступившим сроком.</p>
+    </div>
+    <div class="paper files stack">
+      {% if current.filename %}<a href="{% url 'landing:debts:attachment' current.pk %}">{{ current.filename }}</a>
+        <label class="check">{{ form.remove }} {{ form.remove.label }}</label>{% endif %}
+      {% include 'landing/debts/field.html' with field=form.document %}
+      <small>PDF, Word, Excel, ODT или ODS до 5 МБ.{% if not debtor %} Вложение получат все адресаты стандартного письма.{% endif %}</small>
+    </div>
+    <div class="inline">
+      <button class="primary" value="save" name="action" id="save-letter" disabled>{% if debtor %}Сохранить индивидуальное{% else %}Сохранить письмо{% endif %}</button>
+      {% if debtor and current %}<button class="quiet" value="reset" name="action" onclick="return confirm('Удалить отдельный шаблон и его вложение?')">Вернуть {% if debt and debtor.letter %}письмо должника{% else %}стандартное{% endif %}</button>{% endif %}
+    </div>
+  </form>
+  <section class="preview stack">
+    <div class="inline"><h2>Предпросмотр</h2></div>
+    {% if not debtor %}
+    <label>Получатель<select id="sample">
+      <option value="">Пример с условными данными</option>
+      {% for person in samples %}<option value="{{ person.pk }}">{{ person }}</option>{% endfor %}
+    </select></label>
+    {% else %}<p>{{ debtor.name }} · {{ debtor.addresses|join:", "|default:"Почта не указана" }}</p>{% endif %}
+    <div>
+      <p class="small" id="preview-note" role="status"></p>
+      <p class="small" id="preview-file" data-existing="{{ current.filename }}"></p>
+    </div>
+    <div class="paper">
+      <p class="subject">{{ subject }}</p>
+      <iframe id="preview" title="Вид письма для получателя" sandbox referrerpolicy="no-referrer"></iframe>
+    </div>
+  </section>
+</div>
+{{ body|json_script:"initial-body" }}
+{{ tags|json_script:"tag-names" }}
+<script defer src="{% static 'landing/vendor/quill/quill.js' %}"></script>
+<script defer src="{% static 'landing/js/letters.js' %}"></script>
+{% endblock %}

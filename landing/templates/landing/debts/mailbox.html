@@ -1,0 +1,32 @@
+{% extends 'landing/debts/base.html' %}
+{% block title %}Почта{% endblock %}
+{% block workspace %}
+{% if not mail_enabled %}
+<p class="notice">В этой версии отправка писем отключена. Доступны настройка шаблонов и предпросмотр.</p>
+{% else %}
+<div class="detail-grid">
+  <section class="stack panel">
+    <h2>{% if mailbox %}Сменить почту или пароль{% else %}Подключить Gmail{% endif %}</h2>
+    <form method="post" class="stack">{% csrf_token %}{{ form.non_field_errors }}
+      {% include 'landing/debts/field.html' with field=form.email %}
+      {% include 'landing/debts/field.html' with field=form.password %}
+      <p class="small"><a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">Создайте пароль приложения Google</a> и вставьте все 16 символов. Для этого нужна двухэтапная аутентификация.</p>
+      <button class="primary" name="action" value="connect">Проверить и подключить</button>
+    </form>
+  </section>
+  <section class="stack panel">
+    <h2>Автоотправка</h2>
+    <p>{% if mailbox %}<strong>{{ mailbox.email }}</strong> · {% if mailbox.enabled %}включена{% else %}на паузе{% endif %}{% else %}Почта пока не подключена.{% endif %}</p>
+    <p>Карточек с автоотправкой — <a href="{% url 'landing:debts:list' %}?state=active">{{ active }}</a>. Письма уходят только по непогашенным долгам с наступившим сроком оплаты.</p>
+    {% if mailbox %}
+    <form method="post" class="stack">{% csrf_token %}
+      {% if mailbox.enabled %}<button name="action" value="pause">Приостановить отправку</button>
+      {% else %}<p class="small">Если время отправки уже прошло, письма уйдут после включения.</p>
+      <button class="primary" name="action" value="enable">Разрешить автоотправку</button>{% endif %}
+      <button class="quiet" name="action" value="disconnect" onclick="return confirm('Отключить Gmail и удалить сохранённый пароль?')">Отключить Gmail</button>
+    </form>
+    {% endif %}
+  </section>
+</div>
+{% endif %}
+{% endblock %}

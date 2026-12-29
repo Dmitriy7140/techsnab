@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;background:#f0f4f5;font-family:Arial,sans-serif;color:#172931">
+<div style="max-width:620px;margin:0 auto;background:white;border-top:5px solid #205b82">
+  <div style="padding:22px 6%;border-bottom:1px solid #d5e0e5">
+    <img src="{{ logo_url }}" width="52" alt="" style="vertical-align:middle;margin-right:8px">
+    <strong style="vertical-align:middle;font-size:16px;letter-spacing:0.4px;color:#205b82">{{ site.company }}</strong>
+  </div>
+  <div style="padding:28px 6%;font-size:16px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap">{{ body }}</div>
+  <div style="background:#205b82;padding:20px 6%;color:#fff;font-size:13px;line-height:1.8">
+    <strong>{{ site.company_full }}</strong><br>
+    <a style="color:#fff" href="tel:{{ site.phone_href }}">{{ site.phone }}</a>
+    &nbsp; · &nbsp; <a style="color:#fff" href="{{ site.url }}">th37.ru</a><br>
+    {{ site.address }}
+  </div>
+</div>
+</body></html>

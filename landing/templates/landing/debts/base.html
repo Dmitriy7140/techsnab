@@ -1,0 +1,28 @@
+{% extends 'landing/office/base.html' %}
+{% load static %}
+{% block extra_css %}
+{% block editor_css %}{% endblock %}
+<link rel="stylesheet" href="{% static 'landing/css/debts.css' %}">
+{% endblock %}
+{% block content %}
+<div class="debts">
+  {% if tab %}
+    <div class="heading">
+      <h1>Должники</h1>
+      {% if tab == 'list' %}<a class="button-link" href="{% url 'landing:debts:new' %}">+ Добавить должника</a>{% endif %}
+    </div>
+    <nav class="tabs" aria-label="Долги и письма">
+      <a href="{% url 'landing:debts:list' %}" {% if tab == 'list' %}aria-current="page"{% endif %}>Все должники</a>
+      <a href="{% url 'landing:debts:standard' %}" {% if tab == 'letter' %}aria-current="page"{% endif %}>Стандартное письмо</a>
+      <a href="{% url 'landing:debts:mailbox' %}" {% if tab == 'mailbox' %}aria-current="page"{% endif %}>Почта
+        <span class="dot {% if mailbox.enabled and mail_enabled %}on{% endif %}"></span>
+        <span class="small">{% if not mailbox %}не подключена{% elif mailbox.enabled and mail_enabled %}включена{% else %}на паузе{% endif %}</span>
+      </a>
+    </nav>
+  {% else %}
+    <a class="back" href="{% url 'landing:debts:list' %}">← Все должники</a>
+    {% if debtor.pk and not debts_page %}<a class="back" href="{% url 'landing:debts:detail' debtor.pk %}">{{ debtor.company }}</a>{% endif %}
+  {% endif %}
+  {% block workspace %}{% endblock %}
+</div>
+{% endblock %}

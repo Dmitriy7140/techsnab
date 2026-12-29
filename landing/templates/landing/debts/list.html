@@ -1,0 +1,38 @@
+{% extends 'landing/debts/base.html' %}
+{% block title %}Должники{% endblock %}
+{% block workspace %}
+{% if page.paginator.count or q or state %}
+<form class="filters">
+  <label class="grow">Найти должника<input type="search" name="q" value="{{ q }}" placeholder="Имя, компания или почта"></label>
+  <label>Показать<select name="state">
+    <option value="">Всех должников</option>
+    <option value="due" {% if state == 'due' %}selected{% endif %}>Срок оплаты наступил</option>
+    <option value="active" {% if state == 'active' %}selected{% endif %}>С автоотправкой</option>
+  </select></label>
+  <button>Найти</button>
+  {% if state or q %}<a href="{% url 'landing:debts:list' %}">Сбросить</a>{% endif %}
+</form>
+<div class="scroll"><table>
+  <thead><tr><th>Компания и контакт</th><th>К оплате</th><th>Автоотправка</th><th>Последнее письмо</th></tr></thead>
+  <tbody>
+  {% for item in page %}
+    <tr>
+      <td><a href="{% url 'landing:debts:detail' item.pk %}"><strong>{{ item.company }}</strong></a>
+        <small>{{ item.name }}{% if item.email %} · {{ item.email }}{% endif %}</small></td>
+      <td>{% if item.due %}<span class="status active">Срок наступил · {{ item.due }}</span>{% endif %}
+        <small>Непогашенных · {{ item.unpaid }}</small></td>
+      <td>{% if item.automatic %}{{ item.send_at|time:"H:i" }} мск <small>{{ item.get_interval_display }}{% if not mailbox.enabled or not mail_enabled %} · На паузе{% endif %}</small>{% else %}Выключена{% endif %}</td>
+      <td>{% if item.last_status == 'sent' %}Отправлено{% elif item.last_status == 'failed' %}<span class="warn">Не отправлено</span>{% elif item.last_status %}Нет подтверждения{% else %}—{% endif %}<small>{{ item.last_date|date:"d.m.Y H:i" }}</small></td>
+    </tr>
+  {% empty %}<tr><td colspan="4">Никого не нашли. Попробуйте изменить условия поиска.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% include 'landing/office/pager.html' %}
+{% else %}
+<section class="panel start">
+  <h2>Пока нет должников</h2>
+  <p>Добавьте контакт и укажите долги. Письмо с суммами и датами можно посмотреть до подключения почты.</p>
+  <a href="{% url 'landing:debts:standard' %}">Посмотреть пример письма →</a>
+</section>
+{% endif %}
+{% endblock %}

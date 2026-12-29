@@ -1,0 +1,19 @@
+{% extends 'landing/debts/base.html' %}
+{% block title %}Долг · {{ debtor.company }}{% endblock %}
+{% block workspace %}
+<div class="heading"><h1>{% if debt.pk %}Изменить долг{% else %}Новый долг{% endif %}</h1></div>
+<form method="post" class="stack panel compact">{% csrf_token %}
+  {{ form.revision }}{{ form.revision.errors }}{{ form.non_field_errors }}
+  {% include 'landing/debts/field.html' with field=form.subject %}
+  <div class="fields">
+    {% include 'landing/debts/field.html' with field=form.amount %}
+    {% include 'landing/debts/field.html' with field=form.currency %}
+    {% include 'landing/debts/field.html' with field=form.signed_on %}
+    {% include 'landing/debts/field.html' with field=form.due_on %}
+  </div>
+  <label class="check">{{ form.paid }} Долг погашен</label>
+  <p class="muted">По погашенным долгам письма не отправляются.</p>
+  {% if debtor.automatic and mailbox.enabled and mail_enabled %}<p class="notice">Автоотправка включена. Если срок уже наступил, письмо может уйти сразу после сохранения.</p>{% endif %}
+  <div class="inline"><button class="primary">Сохранить</button><a href="{% url 'landing:debts:detail' debtor.pk %}">Отмена</a></div>
+</form>
+{% endblock %}

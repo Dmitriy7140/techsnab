@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.urls import path
+from django.urls import include, path
 from django.contrib.auth.views import LogoutView
 from django.views.generic import RedirectView
 from django.urls import reverse_lazy
@@ -22,6 +22,7 @@ urlpatterns = [
     path('crm/logout/', LogoutView.as_view(next_page=reverse_lazy('landing:crm_login')), name='crm_logout'),
     path('crm/leads/', crm.leads, name='crm_leads'),
     path('crm/leads/<int:pk>/', crm.lead_detail, name='lead_detail'),
+    path('crm/debtors/', include('landing.debts.urls')),
     path('crm/reviews/', crm.reviews, name='crm_reviews'),
     path('crm/reviews/new/', crm.create_review, name='create_review'),
     path('crm/reviews/<int:pk>/moderate/', crm.moderate, name='moderate'),

@@ -37,11 +37,27 @@ services:
       ALLOWED_HOSTS: th37.ru,admin.th37.ru
       CSRF_TRUSTED_ORIGINS: https://th37.ru,https://admin.th37.ru
       SECRET_KEY: ${PRODUCTION_SECRET_KEY:?Set the production Django secret}
+      DEBT_MAIL_ENABLED: "1"
       PUBLIC_REVIEWS: "1"
       MIGRATE_REVIEWS: "1"
     volumes:
       - production_data:/var/lib/techsnab
       - reviews_data:/var/lib/techsnab-reviews
+
+  reminders:
+    <<: *web
+    image: techsnab-production:${PRODUCTION_REVISION:-local}
+    depends_on:
+      production:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+    command: ["python", "manage.py", "send_reminders", "--watch"]
+    environment:
+      SECRET_KEY: ${PRODUCTION_SECRET_KEY:?Set the production Django secret}
+      DEBT_MAIL_ENABLED: "1"
+    volumes:
+      - production_data:/var/lib/techsnab
 
   staging:
     <<: *web
